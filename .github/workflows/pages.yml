@@ -1,12 +1,9 @@
 name: OKK Pages Pipeline
-
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
     inputs:
       deploy_pages:
@@ -14,78 +11,77 @@ on:
         required: true
         type: boolean
         default: false
-
 permissions:
   contents: read
-
 concurrency:
   group: okk-pages-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - run: npm run test
   typecheck:
     name: TypeScript validation
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: TypeScript check
-        run: npm run typecheck
-
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
   build:
     name: Build and upload Preview artifact
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+          cache: npm
+      - run: npm install --no-audit --no-fund
       - name: Build GitHub Pages-compatible output
         run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /www.okk.ai
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+      - name: Verify static output
+        run: |
+          test -s out/index.html
+          test -s out/manifest.webmanifest
+          test -s out/icon.svg
+      - uses: actions/upload-artifact@v4
         with:
           name: okk-pages-build
           path: out/
           if-no-files-found: error
           retention-days: 7
-
   upload-pages:
     name: Prepare GitHub Pages artifact
-    needs:
-      - build
+    needs: [test, typecheck, build]
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
-      - name: Download validated build
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: okk-pages-build
           path: out/
-      - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: out/
-
   deploy:
     name: Manual GitHub Pages deployment
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_pages == true && github.ref == 'refs/heads/main' }}
-    needs:
-      - typecheck
-      - upload-pages
+    needs: [upload-pages]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -94,10 +90,7 @@ jobs:
       pages: write
       id-token: write
     steps:
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-      # GitHub Actions artifact indexing can lag behind upload finalization.
-      # Retry only deploy-pages; never upload a second github-pages artifact.
+      - uses: actions/configure-pages@v5
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
@@ -122,6 +115,5 @@ jobs:
         if: steps.deployment_retry_2.outcome == 'failure'
         run: sleep 60
       - name: Deploy to GitHub Pages (retry 3)
-        id: deployment_retry_3
         if: steps.deployment_retry_2.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

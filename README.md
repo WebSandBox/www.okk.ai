@@ -1,46 +1,55 @@
-# OKK
+# OKK — Markdown Workspace
 
-A static-first Markdown workspace built with Next.js and Markdown content.
+A static-first Markdown editor built with Next.js. Write Markdown, preview rendered output live, and export portable `.md` files.
+
+**Live site:** https://websandbox.github.io/www.okk.ai/
+
+## Features
+- Split-pane Markdown editor and sanitized live preview
+- Mobile Write / Preview tabs
+- Formatting toolbar and shortcuts for bold, italic, and links
+- Word and character counters
+- Local draft recovery in browser storage
+- Export the current document as a Markdown file
+- Static GitHub Pages output; no server runtime
 
 ## Architecture
+- Next.js App Router owns the application and static export.
+- `content/site/home.md` supplies landing-page copy and initial Markdown.
+- `components/markdown-workspace.tsx` implements the editor.
+- `lib/editor-utils.mjs` contains pure editor helpers with Node.js tests.
+- DOMPurify sanitizes rendered Markdown HTML.
+- GitHub Pages serves the generated `out/` directory.
 
-- **Next.js App Router** renders the interface.
-- **Markdown + YAML frontmatter** in content/site/ is the source of page content.
-- **Static export** produces the out/ directory for GitHub Pages-compatible hosting.
-- **Preview workflow** typechecks, builds, and uploads an artifact. It does not publish GitHub Pages or deploy Production.
+The former Jekyll / standalone HTML editor has been consolidated into Next.js. Duplicate Jekyll source, vendor editor assets, and unused Vercel deployment configuration are removed by this migration.
+
+## Requirements
+- Node.js 22
+- npm
 
 ## Local development
-
-~~~bash
+```bash
 npm install
 npm run dev
-~~~
-
+```
 Open http://localhost:3000.
 
 ## Content
-
-Edit content/site/home.md. The frontmatter supplies page metadata and the Markdown body is rendered in the workspace.
+Edit `content/site/home.md`. Frontmatter fields `title`, `description`, and `eyebrow` supply page metadata; the Markdown body supplies the initial document.
 
 ## Validation
-
-~~~bash
+```bash
+npm run test
 npm run typecheck
 npm run build
-~~~
+```
+CI runs unit tests, TypeScript validation, and static build in parallel. GitHub Pages deployment is a separate manual release action.
 
-The Preview workflow runs these checks for the feature branch and pull requests targeting main.
+## GitHub Pages release
+1. Review and merge the pull request only after required checks pass.
+2. Open **Actions → OKK Pages Pipeline → Run workflow** on `main`.
+3. Set `deploy_pages=true` only when explicitly authorizing a Pages release.
 
+Normal push / pull-request CI validates and uploads artifacts; it does not publish the site.
 
-## GitHub Pages release flow
-
-The single `.github/workflows/pages.yml` pipeline runs TypeScript validation and a static Next.js build on pull requests and pushes. It uploads a short-lived build artifact and does not publish the site during normal CI.
-
-A GitHub Pages deployment is a separate, manual release action:
-1. Merge the reviewed change into `main` only after CI is green.
-2. Open Actions → **OKK Pages Pipeline** → Run workflow on `main`.
-3. Keep `deploy_pages` set to `false` for validation, or explicitly set it to `true` to authorize the Pages deployment.
-
-The old Jekyll, Next.js sample, and static Pages deploy workflows have been removed from this migration branch. The previous placeholder CI workflow was replaced by the unified pipeline. No deployment is triggered by this migration commit.
-
-<!-- CI trigger: verify unified Pages workflow -->
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
