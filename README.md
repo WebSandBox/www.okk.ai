@@ -42,3 +42,5 @@ A GitHub Pages deployment is a separate, manual release action:
 3. Keep `deploy_pages` set to `false` for validation, or explicitly set it to `true` to authorize the Pages deployment.
 
 The old Jekyll, Next.js sample, and static Pages deploy workflows have been removed from this migration branch. The previous placeholder CI workflow was replaced by the unified pipeline. No deployment is triggered by this migration commit.
+
+<!-- CI trigger: verify unified Pages workflow -->
