@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: okk-pages-\${{ github.ref }}
+  group: okk-pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -82,7 +82,7 @@ jobs:
 
   deploy:
     name: Manual GitHub Pages deployment
-    if: \${{ github.event_name == 'workflow_dispatch' && inputs.deploy_pages == true && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_pages == true && github.ref == 'refs/heads/main' }}
     needs:
       - typecheck
       - upload-pages
