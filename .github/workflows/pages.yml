@@ -55,6 +55,7 @@ jobs:
           test -s out/index.html
           test -s out/manifest.webmanifest
           test -s out/icon.svg
+          grep -q '/www.okk.ai/_next/static/' out/index.html
       - uses: actions/upload-artifact@v4
         with:
           name: okk-pages-build
