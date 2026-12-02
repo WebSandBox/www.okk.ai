@@ -1,0 +1,78 @@
+name: OKK Pages Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - feat/nextjs-jekyll-preview
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      deploy_pages:
+        description: "Deploy the validated main-branch build to GitHub Pages"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: okk-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Typecheck and build static site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Build GitHub Pages-compatible output
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /www.okk.ai
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: okk-pages-build
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: Manual GitHub Pages deployment
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_pages == true && github.ref == 'refs/heads/main' }}
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Download validated build
+        uses: actions/download-artifact@v4
+        with:
+          name: okk-pages-build
+          path: out/
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out/
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
