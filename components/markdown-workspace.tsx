@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import DOMPurify from "dompurify";
+import DOMPurify from "isomorphic-dompurify";
 import { marked } from "marked";
 type Props = { metadata: { title: string; description: string; eyebrow: string }; initialMarkdown: string };
 marked.setOptions({ gfm: true, breaks: false });
@@ -11,17 +11,14 @@ export function MarkdownWorkspace({ metadata, initialMarkdown }: Props) {
   function insert(before: string, after = "") {
     const area = document.querySelector<HTMLTextAreaElement>("#markdown-input");
     if (!area) return;
-    const start = area.selectionStart;
-    const end = area.selectionEnd;
+    const start = area.selectionStart, end = area.selectionEnd;
     const selected = markdown.slice(start, end) || "text";
-    const next = markdown.slice(0, start) + before + selected + after + markdown.slice(end);
-    setMarkdown(next);
+    setMarkdown(markdown.slice(0, start) + before + selected + after + markdown.slice(end));
     requestAnimationFrame(() => { area.focus(); area.setSelectionRange(start + before.length, start + before.length + selected.length); });
   }
   function download() {
     const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
+    const url = URL.createObjectURL(blob), anchor = document.createElement("a");
     anchor.href = url; anchor.download = "okk-document.md"; anchor.click(); URL.revokeObjectURL(url);
   }
   return <main className="shell">
