@@ -30,3 +30,15 @@ npm run build
 ~~~
 
 The Preview workflow runs these checks for the feature branch and pull requests targeting main.
+
+
+## GitHub Pages release flow
+
+The single `.github/workflows/pages.yml` pipeline runs TypeScript validation and a static Next.js build on pull requests and pushes. It uploads a short-lived build artifact and does not publish the site during normal CI.
+
+A GitHub Pages deployment is a separate, manual release action:
+1. Merge the reviewed change into `main` only after CI is green.
+2. Open Actions → **OKK Pages Pipeline** → Run workflow on `main`.
+3. Keep `deploy_pages` set to `false` for validation, or explicitly set it to `true` to authorize the Pages deployment.
+
+The old Jekyll, Next.js sample, and static Pages deploy workflows have been removed from this migration branch. The previous placeholder CI workflow was replaced by the unified pipeline. No deployment is triggered by this migration commit.
