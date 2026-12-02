@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - feat/nextjs-jekyll-preview
   pull_request:
     branches:
       - main
@@ -24,8 +23,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Typecheck and build static site
+  typecheck:
+    name: TypeScript validation
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -38,6 +37,19 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: TypeScript check
         run: npm run typecheck
+
+  build:
+    name: Build and upload Preview artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
       - name: Build GitHub Pages-compatible output
         run: npm run build
         env:
@@ -53,7 +65,9 @@ jobs:
   deploy:
     name: Manual GitHub Pages deployment
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_pages == true && github.ref == 'refs/heads/main' }}
-    needs: build
+    needs:
+      - typecheck
+      - build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
