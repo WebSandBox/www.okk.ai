@@ -1,4 +1,5 @@
 name: OKK Pages Pipeline
+
 on:
   push:
     branches: [main]
@@ -11,11 +12,14 @@ on:
         required: true
         type: boolean
         default: false
+
 permissions:
   contents: read
+
 concurrency:
   group: okk-pages-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   test:
     name: Unit tests
@@ -27,6 +31,7 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm run test
+
   typecheck:
     name: TypeScript validation
     runs-on: ubuntu-latest
@@ -37,6 +42,7 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
+
   build:
     name: Build and upload Preview artifact
     runs-on: ubuntu-latest
@@ -50,18 +56,37 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /www.okk.ai
-      - name: Verify static output
+      - name: Verify static output and referenced assets
         run: |
           test -s out/index.html
           test -s out/manifest.webmanifest
           test -s out/icon.svg
           grep -q '/www.okk.ai/_next/static/' out/index.html
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const output = 'out';
+          const manifest = JSON.parse(fs.readFileSync(path.join(output, 'manifest.webmanifest'), 'utf8'));
+          for (const icon of manifest.icons ?? []) {
+            const assetPath = path.join(output, icon.src.replace(/^\.\//, '').replace(/^\//, ''));
+            if (!fs.existsSync(assetPath) || !fs.statSync(assetPath).isFile()) {
+              throw new Error(`Manifest icon is missing from static output: ${icon.src}`);
+            }
+          }
+          for (const asset of ['icon.svg']) {
+            if (!fs.existsSync(path.join(output, asset))) {
+              throw new Error(`Required public asset is missing from static output: ${asset}`);
+            }
+          }
+          console.log('Static output and manifest icon assets verified.');
+          NODE
       - uses: actions/upload-artifact@v4
         with:
           name: okk-pages-build
           path: out/
           if-no-files-found: error
           retention-days: 7
+
   upload-pages:
     name: Prepare GitHub Pages artifact
     needs: [test, typecheck, build]
@@ -76,6 +101,7 @@ jobs:
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: out/
+
   deploy:
     name: Manual GitHub Pages deployment
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_pages == true && github.ref == 'refs/heads/main' }}
