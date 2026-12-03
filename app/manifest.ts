@@ -4,9 +4,9 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "OKK — Markdown Workspace",
+    name: "OKK — Open Developer Platform",
     short_name: "OKK",
-    description: "A focused workspace for writing, previewing, and exporting Markdown.",
+    description: "An open platform for developer workflows.",
     start_url: "./",
     display: "standalone",
     background_color: "#050505",

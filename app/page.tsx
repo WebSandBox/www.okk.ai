@@ -1,6 +1,5 @@
-import { getHomeContent } from "@/lib/content";
-import { MarkdownWorkspace } from "@/components/markdown-workspace";
+import { OkkPages } from "@/components/okk-pages";
+
 export default function HomePage() {
-  const { metadata, markdown } = getHomeContent();
-  return <MarkdownWorkspace metadata={metadata} initialMarkdown={markdown} />;
+  return <OkkPages />;
 }
