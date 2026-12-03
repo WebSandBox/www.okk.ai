@@ -64,4 +64,13 @@ The upstream repositories were reviewed for licensing, runtime assumptions, depe
 - No new paid services or provider selection without a cost review.
 - No Supabase dependency.
 - No production deploy, DNS change, secret rotation, database migration, or merge in this work.
-- This initial commit records the integration contract; it does not claim runtime modules have already been implemented.
+- The first implementation is a catalog only; it does not claim upstream skill installation or execution.
+
+## Implementation checkpoint — 2026-12-03
+
+- Delivered a static `/skills/` catalog with eight reviewed upstream references, source links, license/runtime/category metadata, status labels, search, and category filters.
+- Added pure metadata validation and search helpers plus four Node unit tests.
+- Added links from the homepage Plugins card and developer extension card.
+- GitHub Actions run `47033010024`: unit tests, TypeScript validation, static build, and Pages artifact preparation completed successfully. Manual GitHub Pages deployment was skipped as intended.
+- Cloudflare Preview deployment is queued for commit `46b5ed0ea6ac45781e3ba437b571d4e705ce1599`; deployment-stage success and HTTP smoke tests remain pending.
+- Next implementation: AI Chat contract and mocked streaming UX/API boundary. No provider, secrets, persistence, or paid service selected.
