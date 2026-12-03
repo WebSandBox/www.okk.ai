@@ -2,21 +2,20 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "OKK — Markdown Workspace",
-  description: "A focused workspace for writing, previewing, and exporting Markdown.",
+  title: "OKK — Open Developer Platform",
+  description: "An open platform for projects, deployments, domains, plugins, code, and developer workflows.",
   applicationName: "OKK",
   manifest: "./manifest.webmanifest",
-  // Reuse the single SVG icon shipped in /public; do not advertise missing PNG assets.
   icons: { icon: [{ url: "./icon.svg", type: "image/svg+xml" }] },
   openGraph: {
-    title: "OKK — Markdown Workspace",
-    description: "Write, preview, and export Markdown in a focused workspace.",
+    title: "OKK — Open Developer Platform",
+    description: "Build, connect, and ship with OKK.",
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "OKK — Markdown Workspace",
-    description: "A focused workspace for Markdown.",
+    title: "OKK — Open Developer Platform",
+    description: "An open platform for developer workflows.",
   },
 };
 
