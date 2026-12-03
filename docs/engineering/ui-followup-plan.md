@@ -34,3 +34,10 @@ The requested Vercel-like reference was described in the project discussion, but
 ## Review note
 
 This commit establishes the implementation and verification contract only. UI source changes should be committed here after the reference is available and baseline behavior has been recorded.
+
+## Preview checkpoint — 2026-12-03
+
+- Cloudflare Pages project: `okk-www-preview`.
+- Branch preview allowlist includes `feat/okk-ui-followup` and `feat/okk-module-integration`.
+- The current UI branch preview is a baseline-only build because no original reference URL/source has been supplied and no UI source changes have been made.
+- Do not treat the baseline preview as completion of the UI redesign.
