@@ -43,7 +43,7 @@ export const onRequestPost = async ({ request, env }: PagesRequestContext): Prom
   if (origin && origin !== new URL(request.url).origin) return json({ error: "Cross-origin request rejected" }, 403);
 
   const apiKey = env.OKK_CHAT_API_KEY;
-  const inferenceUrl = env.REPLITLM_INFERENCE_URL?.replace(/\\/+$/, "");
+  const inferenceUrl = env.REPLITLM_INFERENCE_URL?.replace(/\/+$/, "");
   const inferenceToken = env.REPLITLM_INFERENCE_TOKEN;
   if (!apiKey || !inferenceUrl || !inferenceToken) return json({ error: "OKK Chat is not configured on this Preview deployment" }, 503);
 
