@@ -73,4 +73,4 @@ The upstream repositories were reviewed for licensing, runtime assumptions, depe
 - Added links from the homepage Plugins card and developer extension card.
 - GitHub Actions run `47033010024`: unit tests, TypeScript validation, static build, and Pages artifact preparation completed successfully. Manual GitHub Pages deployment was skipped as intended.
 - Cloudflare Preview deployment is queued for commit `46b5ed0ea6ac45781e3ba437b571d4e705ce1599`; deployment-stage success and HTTP smoke tests remain pending.
-- Next implementation: AI Chat contract and mocked streaming UX/API boundary. No provider, secrets, persistence, or paid service selected.
+- AI Chat preview scaffold is now present at `/chat/`, with a protected Cloudflare Pages Function at `POST /api/chat` and ReplitLM private-upstream contract. The composer stays disabled until authentication, a verified zero-cost inference host, and Preview-only secrets exist. No live inference, prompt persistence, or paid provider is enabled.
