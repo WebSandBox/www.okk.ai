@@ -114,7 +114,7 @@ export function OkkPages() {
           <div className="developer-grid">
             <article className="developer-card code-card"><div className="code-head"><span>QUICK START / CLI</span><span>⌘ COPY</span></div><pre><code><span className="code-muted"># Start with an OKK project</span>{"\n"}okk init my-project{"\n"}cd my-project{"\n"}{"\n"}<span className="code-muted"># Validate your changes</span>{"\n"}npm install{"\n"}npm run build</code></pre><div className="code-foot"><span>TERMINAL</span><span>EXAMPLE WORKFLOW</span></div></article>
             <article className="developer-card"><span className="developer-index">A / EXTEND</span><div className="developer-symbol">◇</div><h3>Plugin ecosystem</h3><p>Connect the tools your team already uses and extend the platform with focused integrations.</p><a href="/skills/">Explore the Skills Registry ↗</a></article>
-            <article className="developer-card"><span className="developer-index">B / AUTOMATE</span><div className="developer-symbol">⌁</div><h3>API-first workflows</h3><p>Build repeatable workflows around projects, deployments, and connected services.</p><a href="#docs">API reference ↗</a></article>
+            <article className="developer-card"><span className="developer-index">B / AUTOMATE</span><div className="developer-symbol">⌁</div><h3>API-first workflows</h3><p>Build repeatable workflows around projects, deployments, and connected services.</p><a href="/chat/">Open AI Chat ↗</a></article>
           </div>
         </section>
 
