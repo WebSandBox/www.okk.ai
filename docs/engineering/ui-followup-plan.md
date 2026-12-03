@@ -2,42 +2,46 @@
 
 ## Scope
 
-This branch is based on `main` at `8d599a32ac196a3ef79c03f29ed8009810249ebb`. It isolates the next UI iteration from platform-module work.
+This branch is based on `main` at `8d599a32ac196a3ef79c03f29ed8009810249ebb`. It isolates the UI follow-up from platform-module work.
 
-The current page is a Next.js client-rendered landing page in `components/okk-pages.tsx`, with global styling in `app/globals.css`. This follow-up must preserve the existing OKK platform information architecture while improving fidelity, responsive behavior, accessibility, and working interactions.
+## Approved reference source
 
-## Reference fidelity gate
+The user supplied the complete original AUTOBOT HTML/CSS/JavaScript in the conversation on 2026-12-03. The reference defines:
+- White, mobile-first prompt composer with AUTOBOT mark and compact header.
+- Left slide-in navigation, Recent History empty state, toast feedback and quick prompt tiles.
+- Chat history and a staged “Thinking” state after prompt submission.
+- Full-screen dark workspace with Code and Preview tabs.
+- A generated HTML demo document displayed as source and sandboxed preview.
 
-The requested Vercel-like reference was described in the project discussion, but its original HTML/CSS/JavaScript source or a stable reference URL is not present in this repository. Therefore this branch must not claim pixel parity or a faithful clone until the reference is supplied and captured. Do not invent missing page content or interactions and present them as reference-matched.
+The source is a standalone AUTOBOT prototype, while the existing OKK root route is the developer-platform landing page. To avoid replacing the OKK information architecture without approval, the reference implementation is isolated at `/autobot`. The existing root route is unchanged.
 
-## Implementation work
+## Implementation
 
-1. Capture baseline screenshots at a 9:16 mobile viewport and a desktop viewport before changing layout.
-2. Compare the current page against the approved reference when it becomes available; record section order, typography, spacing, colors, borders, breakpoints, menu behavior, navigation, and interaction states.
-3. Refine the header and navigation: accessible menu toggle, opaque full-screen mobile overlay, body scroll locking, escape-to-close, focus handling, and hash navigation.
-4. Make every visible control functional. In particular, implement clipboard behavior for code examples with success/failure feedback and keyboard access.
-5. Audit responsive overflow, touch targets, text wrapping, reduced-motion behavior, semantic landmarks, and color contrast.
-6. Keep the existing dark, square-edged OKK visual direction unless the approved reference explicitly requires otherwise.
+- Added `app/autobot/page.tsx` and `components/autobot-studio.tsx`.
+- Added scoped styles in `components/autobot-studio.module.css`; no global theme changes.
+- Recreated the reference composition, responsive prompt area, quick actions, sidebar overlay, toast states, chat history, Thinking progress, and Code/Preview workspace.
+- Improved accessibility with labelled controls, live status announcements, Escape-to-close, reduced-motion support, and a sandboxed preview iframe.
+- User prompt text is HTML-escaped before insertion into the generated demo document.
+- This route is explicitly a local UI demo: it does not call an AI provider, upload files, persist chat history, or execute remote code. The model selector/settings/profile/upload controls provide demo feedback only.
 
 ## Acceptance criteria
 
 - Mobile Safari layout has no horizontal overflow at 320–430 CSS px.
-- Menu opens as an opaque overlay, locks background scrolling, supports Escape, and restores focus to its trigger.
-- All anchors resolve to real sections or valid destinations.
-- Copy controls copy the exact adjacent code text and expose accessible status feedback.
-- Keyboard navigation and visible focus states work throughout.
-- No console errors or hydration warnings in the tested routes.
-- Typecheck, unit tests, and production build pass.
-- Before/after screenshots and a concise diff summary are attached to the PR.
-- No production deployment, DNS change, or merge is included in this branch.
+- Menu opens as an overlay, locks background scrolling, and supports Escape.
+- Code and Preview tabs display the generated HTML and a sandboxed iframe.
+- Prompt submission works by button or Enter; quick prompts populate the same flow.
+- Prompt content is escaped before it enters the preview document.
+- Keyboard focus and reduced-motion behavior are supported.
+- Typecheck, unit tests, production build, and Preview deployment must pass before claiming CI completion.
+- Browser-level visual inspection must be recorded separately; a successful build is not proof of pixel parity.
 
-## Review note
+## Preview and validation
 
-This commit establishes the implementation and verification contract only. UI source changes should be committed here after the reference is available and baseline behavior has been recorded.
+- Target route: `/autobot/` on the `feat/okk-ui-followup` Cloudflare Pages Preview.
+- GitHub Actions run for implementation commit `f68e067f9a2462a1b7cc3c7f95a4fa9517551b44` was observed pending/in progress at the time of this update.
+- Browser-level HTTP/visual inspection has not yet been confirmed from this environment.
 
-## Preview checkpoint — 2026-12-03
+## Safety
 
-- Cloudflare Pages project: `okk-www-preview`.
-- Branch preview allowlist includes `feat/okk-ui-followup` and `feat/okk-module-integration`.
-- The current UI branch preview is a baseline-only build because no original reference URL/source has been supplied and no UI source changes have been made.
-- Do not treat the baseline preview as completion of the UI redesign.
+- No changes to `main`, no PR merge, no Production deploy, and no DNS change.
+- No secrets, database migrations, or external inference configuration were added.
